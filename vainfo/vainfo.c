@@ -32,7 +32,7 @@
 
 #include "va_display.h"
 
-#ifdef ANDROID
+#if defined(ANDROID) || defined(__Fuchsia__)
 
 /* Macros generated from configure */
 #define LIBVA_VERSION_S "2.0.0"

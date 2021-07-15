@@ -36,6 +36,7 @@ extern const VADisplayHooks va_display_hooks_android;
 extern const VADisplayHooks va_display_hooks_wayland;
 extern const VADisplayHooks va_display_hooks_x11;
 extern const VADisplayHooks va_display_hooks_drm;
+extern const VADisplayHooks va_display_hooks_magma;
 
 static const VADisplayHooks *g_display_hooks;
 static const VADisplayHooks *g_display_hooks_available[] = {
@@ -50,6 +51,9 @@ static const VADisplayHooks *g_display_hooks_available[] = {
 #endif
 #ifdef HAVE_VA_DRM
     &va_display_hooks_drm,
+#endif
+#ifdef HAVE_VA_MAGMA
+    &va_display_hooks_magma,
 #endif
 #endif
     NULL

@@ -1,0 +1,13 @@
+{
+    "include": [
+        "syslog/client.shard.cmx"
+    ],
+    "sandbox": {
+        "dev": [
+          "class/gpu"
+        ]
+    },
+    "program": {
+        "binary": "bin/mpeg2vldemo-bin"
+    }
+}
