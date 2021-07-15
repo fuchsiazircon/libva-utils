@@ -45,10 +45,90 @@
 #include <va/va.h>
 #include "va_display.h"
 
+#if defined(__Fuchsia__)
+#include <zircon/process.h>
+#include <zircon/syscalls.h>
+#elif defined (__linux__)
+#include <sys/mman.h>
+#endif
+
+#include "expected_result.cpp"
+
 #define CHECK_VASTATUS(va_status,func)                                  \
 if (va_status != VA_STATUS_SUCCESS) {                                   \
     fprintf(stderr,"%s:%s (%d) failed,exit\n", __func__, func, __LINE__); \
     exit(1);                                                            \
+}
+
+int CheckResult(VADisplay va_dpy, VASurfaceID surface_id)
+{
+  VAImage image;
+  VAStatus va_status = vaDeriveImage(va_dpy, surface_id, &image);
+  CHECK_VASTATUS(va_status, "vaDeriveImage");
+
+  VABufferInfo buf_info = {};
+  va_status = vaAcquireBufferHandle(va_dpy, image.buf, &buf_info);
+  CHECK_VASTATUS(va_status, "vaAcquireBufferHandle");
+
+  void* ptr = nullptr;
+  bool print_result = false;
+  bool check_result = false;
+  int result = 0;
+
+#if defined(__Fuchsia__)
+  {
+    zx_handle_t vmo = static_cast<zx_handle_t>(buf_info.handle);
+    zx_vaddr_t zx_vaddr;
+    zx_status_t zx_status = zx_vmar_map(zx_vmar_root_self(), ZX_VM_PERM_READ,
+                                     0 /*vmar_offset*/, vmo, 0 /*offset*/, image.data_size, &zx_vaddr);
+    if (zx_status != ZX_OK) {
+      printf("zx_vmar_map failed: %d\n", zx_status);
+    } else {
+      ptr = reinterpret_cast<void*>(zx_vaddr);
+    }
+    check_result = true;
+  }
+#elif defined(__linux__)
+  {
+    int fd = buf_info.handle;
+    void* result = mmap(nullptr, image.data_size, PROT_READ, MAP_SHARED, fd, 0 /*offset*/);
+
+    if (result == MAP_FAILED) {
+      printf("mmap failed\n");
+    } else {
+      ptr = result;
+    }
+    print_result = true;
+  }
+#endif
+
+  if (ptr) {
+    uint32_t dword_count = image.data_size / sizeof(uint32_t);
+    for (uint32_t i = 0; i < dword_count; ) {
+      if (print_result)
+        printf("/*0x%08lx:*/ ", i * sizeof(uint32_t));
+      for (uint32_t j = 0; j < 4; j++) {
+        if (i < dword_count) {
+          if (check_result && reinterpret_cast<uint32_t*>(ptr)[i] != kExpectedResult[i]) {
+            printf("MISMATCH i=%d: expected 0x%08x got 0x%08x\n", i, kExpectedResult[i],
+              reinterpret_cast<uint32_t*>(ptr)[i]);
+            result++;
+          }
+          if (print_result)
+            printf("0x%08x,", reinterpret_cast<uint32_t*>(ptr)[i]);
+          i += 1;
+        }
+      }
+      if (print_result)
+        printf("\n");
+      fflush(stdout);
+    }
+  }
+
+  vaReleaseBufferHandle(va_dpy, image.buf);
+  vaDestroyImage (va_dpy, image.image_id);
+
+  return result;
 }
 
 /* Data dump of a 16x16 MPEG2 video clip,it has one I frame
@@ -253,6 +333,8 @@ int main(int argc,char **argv)
     va_status = vaSyncSurface(va_dpy, surface_id);
     CHECK_VASTATUS(va_status, "vaSyncSurface");
 
+    int result = CheckResult(va_dpy, surface_id);
+
     if (putsurface) {
         VARectangle src_rect, dst_rect;
 
@@ -278,5 +360,6 @@ int main(int argc,char **argv)
 
     vaTerminate(va_dpy);
     va_close_display(va_dpy);
-    return 0;
+
+    return result;
 }
