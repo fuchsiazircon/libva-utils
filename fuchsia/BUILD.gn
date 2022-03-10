@@ -22,3 +22,22 @@ fuchsia_test_component("mpeg2vldemo-component") {
 fuchsia_test_package("mpeg2vldemo") {
   test_components = [ ":mpeg2vldemo-component" ]
 }
+
+resource("blank") {
+  # 32 frames of 320x240 NV12, all zeros.
+  sources = [ "../blank.nv12" ]
+  outputs = [ "data/blank.nv12" ]
+}
+
+fuchsia_test_component("avcenc-component") {
+  deps = [
+    ":blank",
+    "..:avcenc-bin",
+  ]
+  manifest = "meta/avcenc.cmx"
+}
+
+fuchsia_test_package("avcenc") {
+  test_components = [ ":avcenc-component" ]
+  deps = [ ":blank" ]
+}

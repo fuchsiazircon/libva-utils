@@ -35,8 +35,8 @@ source_set("vautils-common") {
   deps = [
     "//sdk/lib/fdio",
     "//src/graphics/lib/magma/src/libmagma",
-    libva,
     "//zircon/system/ulib/zx",
+    libva,
   ]
 }
 
@@ -68,6 +68,25 @@ executable("mpeg2vldemo-bin") {
   testonly = true
   sources = [ "$libva_utils/decode/mpeg2vldemo.cpp" ]
   configs += [ ":mpeg2vldemo-config" ]
+  deps = [
+    ":vautils-common",
+    libva,
+  ]
+}
+
+config("avcenc-config") {
+  cflags = [
+    "-Wno-sign-compare",
+    "-Wno-incompatible-pointer-types-discards-qualifiers",
+    "-Wno-conversion",
+    "-Wno-strict-prototypes",
+  ]
+}
+
+executable("avcenc-bin") {
+  testonly = true
+  sources = [ "$libva_utils/encode/avcenc.c" ]
+  configs += [ ":avcenc-config" ]
   deps = [
     ":vautils-common",
     libva,
