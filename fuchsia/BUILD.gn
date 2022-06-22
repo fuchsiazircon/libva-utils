@@ -7,7 +7,7 @@ import("//build/components.gni")
 
 fuchsia_test_component("vainfo-component") {
   deps = [ "..:vainfo-bin" ]
-  manifest = "meta/vainfo.cmx"
+  manifest = "meta/vainfo.cml"
 }
 
 fuchsia_test_package("vainfo") {
@@ -16,7 +16,7 @@ fuchsia_test_package("vainfo") {
 
 fuchsia_test_component("mpeg2vldemo-component") {
   deps = [ "..:mpeg2vldemo-bin" ]
-  manifest = "meta/mpeg2vldemo.cmx"
+  manifest = "meta/mpeg2vldemo.cml"
 }
 
 fuchsia_test_package("mpeg2vldemo") {
@@ -34,7 +34,7 @@ fuchsia_test_component("avcenc-component") {
     ":blank",
     "..:avcenc-bin",
   ]
-  manifest = "meta/avcenc.cmx"
+  manifest = "meta/avcenc.cml"
 }
 
 fuchsia_test_package("avcenc") {
