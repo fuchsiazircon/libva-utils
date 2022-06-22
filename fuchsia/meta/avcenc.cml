@@ -1,0 +1,30 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+{
+    include: [
+        "//src/sys/test_manager/system-test.shard.cml",
+        "sys/testing/elf_test_runner.shard.cml",
+        "syslog/client.shard.cml",
+    ],
+    program: {
+        binary: "bin/avcenc-bin",
+        args: [
+            "320",
+            "240",
+            "/pkg/data/blank.nv12",
+            "/artifacts/out.h264",
+        ],
+    },
+    use: [
+        {
+            directory: "dev-gpu",
+            rights: [ "r*" ],
+            path: "/dev/class/gpu",
+        },
+        {
+            storage: "custom_artifacts",
+            path: "/artifacts",
+        },
+    ],
+}
