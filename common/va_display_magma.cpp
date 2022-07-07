@@ -52,7 +52,7 @@ static VADisplay va_open_display_magma(void)
       }
       {
         uint64_t vendor_id;
-        magma_status_t magma_status = magma_query2(magma_device, MAGMA_QUERY_VENDOR_ID, &vendor_id);
+        magma_status_t magma_status = magma_query(magma_device, MAGMA_QUERY_VENDOR_ID, nullptr, &vendor_id);
         if (magma_status == MAGMA_STATUS_OK && vendor_id == kIntelVendorId) {
           break;
         }
